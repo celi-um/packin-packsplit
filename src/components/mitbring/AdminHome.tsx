@@ -9,6 +9,7 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Pencil,
   Plus,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -333,6 +334,8 @@ function ListsTab({
   onCopy: (list: ListInfo) => void;
   onMode: (listId: string, mode: ListMode) => void;
 }) {
+  // The mode is only shown; the pencil opens the picker for one list at a time.
+  const [editingId, setEditingId] = useState<string | null>(null);
   return (
     <>
       <Button
@@ -370,13 +373,41 @@ function ListsTab({
                       )}
                     </p>
                   )}
-                  <Segmented
-                    className="mt-3"
-                    label={`Modus von ${list.title || "Liste"}`}
-                    options={MODE_OPTIONS}
-                    value={list.mode}
-                    onChange={(mode) => mode !== list.mode && onMode(list.listId, mode)}
-                  />
+                  {editingId === list.listId ? (
+                    <div className="mt-3 space-y-2">
+                      <Segmented
+                        label={`Modus von ${list.title || "Liste"}`}
+                        options={MODE_OPTIONS}
+                        value={list.mode}
+                        onChange={(mode) => {
+                          if (mode !== list.mode) onMode(list.listId, mode);
+                          setEditingId(null);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="inline-flex h-10 items-center rounded-xl text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline"
+                      >
+                        Abbrechen
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-muted py-1 pr-1 pl-3">
+                      <p className="min-w-0 truncate">
+                        <span className="text-sm text-muted-foreground">Modus: </span>
+                        <span className="font-semibold">{MODE_LABELS[list.mode]}</span>
+                      </p>
+                      <button
+                        type="button"
+                        aria-label={`Modus von ${list.title || "Liste"} ändern`}
+                        onClick={() => setEditingId(list.listId)}
+                        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card active:bg-accent"
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                    </div>
+                  )}
                   <div className="mt-3 flex min-w-0 flex-wrap gap-2">
                     <Button
                       className="h-12 max-w-full min-w-0 flex-[1_1_12rem] rounded-2xl bg-accent px-3 text-base font-semibold text-accent-foreground shadow-none hover:bg-accent/80"
